@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 180" width="728" height="180" font-family="Arial Black, Arial, Helvetica, sans-serif">
+<rect width="728" height="180" fill="#dc2626"/>
+<circle cx="690" cy="-20" r="120" fill="#ffffff" fill-opacity=".10"/><circle cx="330" cy="210" r="90" fill="#ffffff" fill-opacity=".07"/>
+<text x="36" y="56" font-size="30.0" font-weight="900" fill="#ffffff">Tefal</text>
+<text x="36" y="98" font-size="24" font-weight="800" fill="#ffffff">Non-stick pans for everyday</text><text x="36" y="128" font-size="24" font-weight="800" fill="#ffffff">cooking</text>
+<circle cx="470" cy="90" r="58" fill="#ffffff" fill-opacity=".16"/>
+<g transform="translate(470 92) scale(1.0)"><rect x="-34" y="-8" width="68" height="40" rx="8" fill="#ffffff"/><rect x="-40" y="-18" width="80" height="12" rx="6" fill="#ffffff"/><circle cx="0" cy="-26" r="6" fill="#ffffff"/><path d="M-34 8 H-52 M34 8 H52" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 -44 q6 -10 0 -18 M6 -44 q6 -10 0 -18" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="556" y="62" width="140" height="56" rx="28" fill="#ffffff"/>
+<text x="626" y="97" font-size="17" font-weight="900" fill="#dc2626" text-anchor="middle">Shop now &#8250;</text>
+<text x="626" y="148" font-size="10" fill="#ffffff" fill-opacity=".7" text-anchor="middle" font-family="Arial, sans-serif">Sponsored</text>
+</svg>

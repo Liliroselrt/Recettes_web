@@ -5,8 +5,8 @@
       <button type="button" @click="close" class="modal-close absolute top-4 right-4 !bg-brand-100" aria-label="Close">
         <i class="fa-solid fa-xmark text-lg"></i>
       </button>
-      <h3 id="pay-title" class="text-2xl font-bold text-slate-900 mb-1">Subscribe to {{ PLAN.name }}</h3>
-      <p class="text-slate-500 text-sm mb-5">{{ PLAN.priceLabel }} per month</p>
+      <h3 id="pay-title" class="text-2xl font-bold text-slate-900 mb-1">{{ heading }}</h3>
+      <p class="text-slate-500 text-sm mb-5">{{ subline }}</p>
 
       <p class="notice notice-warn mb-5">
         <i class="fa-solid fa-flask"></i>
@@ -37,7 +37,7 @@
 
         <button type="submit" class="btn btn-primary btn-lg w-full" :disabled="paying">
           <i :class="paying ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-lock'"></i>
-          {{ paying ? 'Processing...' : `Pay ${PLAN.priceLabel}` }}
+          {{ paying ? 'Processing...' : `Pay ${amountLabel}` }}
         </button>
       </form>
     </div>
@@ -49,7 +49,20 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useSubscription, PLAN } from '../composables/useSubscription'
 
 const emit = defineEmits(['close', 'paid'])
-const { subscribe } = useSubscription()
+const props = defineProps({
+  mode: { type: String, default: 'subscription' },   // 'subscription' (R30 / month or R300 / year) | 'video' (R5) | 'pdf' (R5)
+  period: { type: String, default: 'monthly' },      // 'monthly' | 'yearly' (only for 'subscription')
+  recipe: { type: Object, default: null }             // la recette concernée pour 'video' et 'pdf'
+})
+const { subscribe, buyItem } = useSubscription()
+
+const unit = props.mode !== 'subscription'
+const yearly = !unit && props.period === 'yearly'
+const amountLabel = unit ? PLAN.unitPriceLabel : yearly ? PLAN.yearlyPriceLabel : PLAN.priceLabel
+const heading = props.mode === 'video' ? 'Unlock this video' : props.mode === 'pdf' ? 'Get this PDF' : `Subscribe to ${PLAN.name}`
+const subline = unit
+  ? `${props.recipe?.title || 'This recipe'} · ${PLAN.unitPriceLabel}, one-time payment${props.mode === 'pdf' ? '. Download it as many times as you like.' : ''}`
+  : yearly ? `${PLAN.yearlyPriceLabel} per year (you save ${PLAN.yearlySavingsLabel})` : `${PLAN.priceLabel} per month`
 
 const cardName = ref('')
 const cardNumber = ref('')
@@ -92,7 +105,8 @@ async function pay() {
     return
   }
   try {
-    await subscribe()
+    if (props.mode === 'subscription') await subscribe(props.period)
+    else await buyItem(props.mode, props.recipe.id)
     emit('paid')
   } catch (e) {
     errorMessage.value = e.message

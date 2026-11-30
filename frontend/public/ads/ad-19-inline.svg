@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 180" width="728" height="180" font-family="Arial Black, Arial, Helvetica, sans-serif">
+<rect width="728" height="180" fill="#1e3a8a"/>
+<circle cx="690" cy="-20" r="120" fill="#ffffff" fill-opacity=".10"/><circle cx="330" cy="210" r="90" fill="#ffffff" fill-opacity=".07"/>
+<text x="36" y="56" font-size="30.0" font-weight="900" fill="#ffffff">Makro</text>
+<text x="36" y="98" font-size="24" font-weight="800" fill="#ffffff">Buy in bulk, cook for a</text><text x="36" y="128" font-size="24" font-weight="800" fill="#ffffff">crowd</text>
+<circle cx="470" cy="90" r="58" fill="#ffffff" fill-opacity=".16"/>
+<g transform="translate(470 92) scale(1.0)"><path d="M-46 -10 H46 L34 34 H-34 Z" fill="#ffffff"/><path d="M-26 -10 L-14 -40 M26 -10 L14 -40" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="-48" r="9" fill="#ffffff"/><circle cx="10" cy="-50" r="8" fill="#ffffff"/></g>
+<rect x="556" y="62" width="140" height="56" rx="28" fill="#ffffff"/>
+<text x="626" y="97" font-size="17" font-weight="900" fill="#1e3a8a" text-anchor="middle">Shop now &#8250;</text>
+<text x="626" y="148" font-size="10" fill="#ffffff" fill-opacity=".7" text-anchor="middle" font-family="Arial, sans-serif">Sponsored</text>
+</svg>

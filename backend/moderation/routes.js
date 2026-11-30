@@ -209,7 +209,9 @@ function createAdminRouter({ sequelize, requireRole }) {
         "SELECT COUNT(*) AS total, SUM(shared AND NOT isHidden) AS shared, SUM(NOT shared) AS private, SUM(isHidden) AS hidden, SUM(videoUrl IS NOT NULL AND videoUrl <> '') AS withVideo FROM Recipes")
       const [subs] = await select(
         `SELECT COUNT(DISTINCT s.userId) AS subscribers,
-                COALESCE(SUM(CASE WHEN s.status = 'active' THEN p.priceMonthly ELSE 0 END), 0) AS monthlyRevenue
+                COALESCE(SUM(CASE WHEN s.status <> 'active' THEN 0
+                                  WHEN s.billingPeriod = 'yearly' THEN COALESCE(p.priceYearly, p.priceMonthly * 12) / 12
+                                  ELSE p.priceMonthly END), 0) AS monthlyRevenue
            FROM UserSubscriptions s JOIN SubscriptionPlans p ON p.id = s.planId
           WHERE s.status IN ('active', 'canceled', 'past_due') AND s.endDate > :now`, { now })
       const [payments] = await select("SELECT COALESCE(SUM(amount), 0) AS total, COUNT(*) AS count FROM Payments WHERE status = 'succeeded' AND currency = 'ZAR'")

@@ -32,8 +32,12 @@
 --   * CartItems         : articles dans le panier (vidéo ou fichier, pas encore payés).
 --   * Payments.paymentType : nouvelle valeur 'file_download' (en plus de subscription,
 --                         video_unlock, recipe_request).
---   Tarifs (en ZAR) : abonnement Gourmet Plus 30,00 / mois ; déblocage d'une vidéo 5,00
---   à l'unité ; téléchargement d'un fichier 5,00 à l'unité.
+--   Tarifs (en ZAR) : abonnement Gourmet Plus 30,00 / mois ou 300,00 / an ; déblocage d'une vidéo 5,00
+--   à l'unité ; téléchargement d'un fichier (PDF) 5,00 à l'unité.
+--   Gourmet Plus (abonnement) inclut toutes les vidéos et tous les PDF, sans pub.
+--   Offre annuelle (R300 / an) : colonnes SubscriptionPlans.priceYearly et UserSubscriptions.billingPeriod,
+--   intégrées ci-dessous. L'ancien fichier migration_yearly_plan.sql n'est plus nécessaire : le prix annuel
+--   est défini dans efrecipe_data.sql (plan 'gourmet-plus').
 --
 -- CONVENTIONS DE DONNÉES (lues par le backend, voir backend/utils/ingredients.js) :
 --   * Recipes.ingredients : une ligne par ingrédient, ex. « 150 g sugar »,
@@ -180,6 +184,7 @@ CREATE TABLE IF NOT EXISTS `SubscriptionPlans` (
   `slug`         VARCHAR(100)  NOT NULL,
   `description`  TEXT          DEFAULT NULL,
   `priceMonthly` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `priceYearly`  DECIMAL(10,2) DEFAULT NULL,  -- NULL = pas d'offre annuelle
   `features`     TEXT          DEFAULT NULL,
   `isActive`     BOOLEAN       NOT NULL DEFAULT TRUE,
   `createdAt`    DATETIME      NOT NULL,
@@ -194,6 +199,7 @@ CREATE TABLE IF NOT EXISTS `UserSubscriptions` (
   `userId`    INT                                               NOT NULL,
   `planId`    INT                                               NOT NULL,
   `status`    ENUM('active', 'canceled', 'expired', 'past_due') NOT NULL DEFAULT 'active',
+  `billingPeriod` ENUM('monthly', 'yearly')                     NOT NULL DEFAULT 'monthly',
   `startDate` DATETIME                                          NOT NULL,
   `endDate`   DATETIME                                          DEFAULT NULL,
   `createdAt` DATETIME                                          NOT NULL,
@@ -486,7 +492,8 @@ CREATE TABLE IF NOT EXISTS `Ads` (
     ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- [NEW] Téléchargements de fichiers de recette, facturés à l'unité (5,00 ZAR).
+-- [NEW] Fichiers (PDF) de recette achetés à l'unité (5,00 ZAR) : un achat = accès illimité à ce PDF pour cette personne
+-- (la présence d'une ligne `pdf` pour (userId, recipeId) suffit, les re-téléchargements ne sont pas facturés).
 -- Chaque ligne correspond à un paiement `Payments` de type 'file_download'
 -- (Payments.referenceId = recipeId).
 CREATE TABLE IF NOT EXISTS `FileDownloads` (

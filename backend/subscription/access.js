@@ -16,7 +16,7 @@ const hasText = (value) => !!(value && String(value).trim())
 // Abonnement en cours : actif, annulé ou en retard de paiement MAIS déjà payé jusqu'à endDate
 async function getActiveSubscription(sequelize, userId, now = new Date()) {
   const rows = await sequelize.query(
-    `SELECT id, planId, status, startDate, endDate
+    `SELECT id, planId, status, billingPeriod, startDate, endDate
        FROM UserSubscriptions
       WHERE userId = :userId
         AND status IN ('active', 'canceled', 'past_due')

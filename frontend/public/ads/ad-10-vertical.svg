@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 600" width="160" height="600" font-family="Arial Black, Arial, Helvetica, sans-serif">
+<rect width="160" height="600" fill="#7ac943"/>
+<circle cx="150" cy="-10" r="110" fill="#000000" fill-opacity=".10"/><circle cx="-10" cy="470" r="130" fill="#000000" fill-opacity=".08"/>
+<text x="14" y="52" font-size="22.0" font-weight="900" fill="#000000">HelloFresh</text>
+<rect x="14" y="64" width="36" height="4" rx="2" fill="#000000"/>
+<text x="14" y="118" font-size="18" font-weight="800" fill="#000000">Weekly</text><text x="14" y="142" font-size="18" font-weight="800" fill="#000000">recipe</text><text x="14" y="166" font-size="18" font-weight="800" fill="#000000">boxes, no</text><text x="14" y="190" font-size="18" font-weight="800" fill="#000000">planning</text>
+<circle cx="80" cy="360" r="64" fill="#000000" fill-opacity=".16"/>
+<g transform="translate(80 362) scale(1.05)"><path d="M-40 -6 L0 -26 L40 -6 V36 L0 52 L-40 36 Z" fill="#000000"/><path d="M-40 -6 L0 14 L40 -6 M0 14 V52" stroke="#00000040" stroke-width="4" fill="none"/><path d="M0 -30 q22 -26 40 -22 q-2 24 -40 22 z" fill="#000000"/></g>
+<rect x="14" y="474" width="132" height="48" rx="24" fill="#000000"/>
+<text x="80" y="505" font-size="16" font-weight="900" fill="#7ac943" text-anchor="middle">Get started &#8250;</text>
+<text x="80" y="566" font-size="10" fill="#000000" fill-opacity=".7" text-anchor="middle" font-family="Arial, sans-serif">Sponsored</text>
+</svg>

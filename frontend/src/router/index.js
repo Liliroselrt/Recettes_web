@@ -22,10 +22,10 @@ const router = createRouter({
     { path: '/following', name: 'following', component: FollowingView, meta: { tab: 'following' } },
     { path: '/messages', name: 'messages', component: MessagesView, meta: { tab: 'messages' } },
     { path: '/history', name: 'history', component: HistoryView, meta: { tab: 'history' } },
-    { path: '/plans', name: 'plans', component: PlansView, meta: { tab: 'plans' } },
+    { path: '/plans', name: 'plans', component: PlansView, meta: { tab: 'plans', noAds: true } },
     { path: '/my-reports', name: 'my-reports', component: MyReportsView, meta: { tab: 'my-reports' } },
-    { path: '/moderation', name: 'moderation', component: ModerationView, meta: { tab: 'moderation' } },
-    { path: '/admin', name: 'admin', component: AdminView, meta: { tab: 'admin' } },
+    { path: '/moderation', name: 'moderation', component: ModerationView, meta: { tab: 'moderation', noAds: true } },
+    { path: '/admin', name: 'admin', component: AdminView, meta: { tab: 'admin', noAds: true } },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
 })

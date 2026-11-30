@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 180" width="728" height="180" font-family="Arial Black, Arial, Helvetica, sans-serif">
+<rect width="728" height="180" fill="#b91c1c"/>
+<circle cx="690" cy="-20" r="120" fill="#fef3c7" fill-opacity=".10"/><circle cx="330" cy="210" r="90" fill="#fef3c7" fill-opacity=".07"/>
+<text x="36" y="56" font-size="30.0" font-weight="900" fill="#fef3c7">Nando's</text>
+<text x="36" y="98" font-size="24" font-weight="800" fill="#fef3c7">Flame-grilled, the way you</text><text x="36" y="128" font-size="24" font-weight="800" fill="#fef3c7">like it</text>
+<circle cx="470" cy="90" r="58" fill="#fef3c7" fill-opacity=".16"/>
+<g transform="translate(470 92) scale(1.0)"><circle cx="0" cy="0" r="34" stroke="#fef3c7" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="20" fill="#fef3c7"/><path d="M-56 -36 V36 M-62 -36 v18 a6 6 0 0 0 12 0 v-18 M56 -36 V36 M56 -36 q14 14 0 34" stroke="#fef3c7" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="556" y="62" width="140" height="56" rx="28" fill="#fef3c7"/>
+<text x="626" y="97" font-size="17" font-weight="900" fill="#b91c1c" text-anchor="middle">Order now &#8250;</text>
+<text x="626" y="148" font-size="10" fill="#fef3c7" fill-opacity=".7" text-anchor="middle" font-family="Arial, sans-serif">Sponsored</text>
+</svg>

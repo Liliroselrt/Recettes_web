@@ -1,6 +1,9 @@
 <template>
   <!-- Recipe detail window -->
   <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center gap-3 p-4" @mousedown.self="$emit('close')">
+    <!-- Vertical ad on the left (very wide screens only; hidden for Gourmet Plus members) -->
+    <div v-if="!isMine" class="hidden min-[1560px]:block self-center"><AdRail side="left" :sticky="false" /></div>
+
     <!-- Previous recipe (large screens; small screens use the bar at the bottom of the window) -->
     <button type="button" @click="$emit('navigate', previous)" :disabled="!previous" class="recipe-nav hidden md:flex items-center justify-center" aria-label="Previous recipe" :title="previous ? 'Previous: ' + previous.title : 'This is the first recipe'">
       <i class="fa-solid fa-chevron-left"></i>
@@ -41,10 +44,17 @@
           <button v-if="!isMine" type="button" @click="openReport" class="btn btn-secondary btn-lg" title="Report a problem with this recipe">
             <i class="fa-regular fa-flag"></i> Report
           </button>
-          <button type="button" @click="exportPdf" class="btn btn-secondary btn-lg" :disabled="exporting">
-            <i :class="exporting ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-file-pdf'"></i> Export as PDF
+          <!-- PDF export is a Gourmet Plus feature: without a subscription the button opens the payment window -->
+          <button type="button" @click="exportPdf" class="btn btn-secondary btn-lg" :disabled="exporting" :title="canExportPdf ? 'Export this recipe as a PDF' : 'Get the PDF of this recipe'">
+            <i :class="exporting ? 'fa-solid fa-spinner fa-spin' : (canExportPdf ? 'fa-solid fa-file-pdf' : 'fa-solid fa-lock')"></i>
+            Export as PDF
+            <span v-if="pdfOwned" class="tag ml-1"><i class="fa-solid fa-check"></i> Unlocked</span>
           </button>
         </div>
+
+        <!-- Horizontal ad when the screen is too narrow for the side ads (hidden for Gourmet Plus members) -->
+        <!-- No ads on the recipes you created -->
+        <div v-if="!isMine" class="min-[1560px]:hidden"><AdInline :seed="recipe.id || 0" /></div>
 
         <!-- Ingredients List: check = in your pantry, "Add" puts it in your pantry -->
         <div>
@@ -177,7 +187,7 @@
           </div>
 
           <p v-if="justUnlocked && safeVideoUrl" class="notice notice-ok mb-3" role="status">
-            <i class="fa-solid fa-circle-check"></i><span>Gourmet Plus is active. Enjoy the video!</span>
+            <i class="fa-solid fa-circle-check"></i><span>{{ payMode === 'video' ? `Video unlocked for ${PLAN.unitPriceLabel}. Enjoy!` : 'Gourmet Plus is active. Enjoy the video!' }}</span>
           </p>
 
           <template v-if="safeVideoUrl">
@@ -213,10 +223,13 @@
               <p class="text-white font-bold text-base sm:text-lg">
                 <i class="fa-solid fa-lock text-amber-400 mr-1.5"></i>Watch this recipe being made
               </p>
-              <p class="text-slate-200 text-xs sm:text-sm">Unlock the video of every recipe with Gourmet Plus for {{ PLAN.priceLabel }} a month. Cancel anytime. <span class="underline">Click to see the plans.</span></p>
+              <p class="text-slate-200 text-xs sm:text-sm">Just this video for {{ PLAN.unitPriceLabel }}, or every video with Gourmet Plus for {{ PLAN.priceLabel }} a month ({{ PLAN.yearlyPriceLabel }} a year). <span class="underline">Click to see the plans.</span></p>
               <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
-                <button type="button" class="btn btn-primary btn-sm" @click.stop="unlock">
-                  <i class="fa-solid fa-star"></i> Unlock the video · {{ PLAN.priceLabel }}/month
+                <button type="button" class="btn btn-primary btn-sm" @click.stop="unlockOnce">
+                  <i class="fa-solid fa-lock-open"></i> This video · {{ PLAN.unitPriceLabel }}
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" @click.stop="unlock">
+                  <i class="fa-solid fa-star"></i> All videos · {{ PLAN.priceLabel }}/month
                 </button>
                 <button type="button" class="btn btn-secondary btn-sm" @click.stop="goToPlans">See what is included</button>
               </div>
@@ -310,7 +323,11 @@
       <i class="fa-solid fa-chevron-right"></i>
     </button>
 
-    <FakePaymentModal v-if="showPayment" @close="showPayment = false" @paid="onPaid" />
+    <!-- Vertical ad on the right (very wide screens only; hidden for Gourmet Plus members) -->
+    <div v-if="!isMine" class="hidden min-[1560px]:block self-center"><AdRail side="right" :sticky="false" /></div>
+
+    <PdfChoiceModal v-if="showPdfChoice" :recipe-title="recipe.title" @close="showPdfChoice = false" @once="choosePdf('pdf')" @subscribe="choosePdf('subscription')" @subscribe-yearly="choosePdf('subscription', 'yearly')" @plans="goToPlans" />
+    <FakePaymentModal v-if="showPayment" :mode="payMode" :period="payPeriod" :recipe="recipe" @close="closePayment" @paid="onPaid" />
     <ReportModal v-if="reportTarget" :target="reportTarget" @close="reportTarget = null" />
   </div>
 </template>
@@ -320,6 +337,9 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import RecipeCarousel from './RecipeCarousel.vue'
 import UserAvatar from './UserAvatar.vue'
 import FakePaymentModal from './FakePaymentModal.vue'
+import AdInline from './AdInline.vue'
+import PdfChoiceModal from './PdfChoiceModal.vue'
+import AdRail from './AdRail.vue'
 import ReportModal from './ReportModal.vue'
 import { useImages } from '../composables/useImages'
 import { useRecipes } from '../composables/useRecipes'
@@ -331,7 +351,7 @@ import { useRoles } from '../composables/useRoles'
 import { formatIngredient, instructionSteps, recipeTimeLabel } from '../utils/recipes'
 import { exportRecipePdf } from '../utils/exportPdf'
 import { useRouter } from 'vue-router'
-import { PLAN } from '../composables/useSubscription'
+import { PLAN, useSubscription } from '../composables/useSubscription'
 
 const props = defineProps({
   recipe: { type: Object, required: true },
@@ -353,6 +373,9 @@ const { showFormModal, showAuthModal, openAuth } = useUI()
 const { isLoggedIn, userId } = useAuth()
 const { currentImage } = useImages()
 const { isRestricted, restrictionReason } = useRoles()
+const { canDownloadPdf, isSubscriber } = useSubscription()
+const canExportPdf = computed(() => canDownloadPdf(props.recipe.id))   // abonné, ou PDF déjà acheté (R5)
+const pdfOwned = computed(() => !isSubscriber.value && canExportPdf.value)
 
 const modalEl = ref(null)
 const isMine = computed(() => isOwner(props.recipe))
@@ -360,13 +383,31 @@ const goToPlans = () => { emit('close'); router.push('/plans') }
 
 // ----- Locked video: pay from here, the video appears in place -----
 const showPayment = ref(false)
+const payMode = ref('subscription')   // 'subscription' (R30/month or R300/year) | 'video' (R5) | 'pdf' (R5)
+const payPeriod = ref('monthly')      // 'monthly' | 'yearly' (subscription only)
 const justUnlocked = ref(false)
 function unlock() {
   if (!isLoggedIn.value) return openAuth()
+  payMode.value = 'subscription'
+  payPeriod.value = 'monthly'
   showPayment.value = true
 }
-function onPaid() {
+function unlockOnce() {
+  if (!isLoggedIn.value) return openAuth()
+  payMode.value = 'video'
+  showPayment.value = true
+}
+const exportAfterPay = ref(false)   // true when the payment was started from the PDF button
+function closePayment() {
   showPayment.value = false
+  exportAfterPay.value = false
+}
+async function onPaid() {
+  showPayment.value = false
+  if (exportAfterPay.value) {            // paid for the PDF (R5 or subscription): create it right away
+    exportAfterPay.value = false
+    return runPdfExport()
+  }
   justUnlocked.value = true
 }
 
@@ -411,6 +452,22 @@ const exporting = ref(false)
 const exportError = ref('')
 
 async function exportPdf() {
+  if (canExportPdf.value) return runPdfExport()   // Gourmet Plus or PDF already bought: as many times as you like
+  // Otherwise: log in, then choose between R5 for this PDF and the subscription
+  if (!isLoggedIn.value) return openAuth()
+  showPdfChoice.value = true
+}
+
+const showPdfChoice = ref(false)
+function choosePdf(mode, period = 'monthly') {
+  showPdfChoice.value = false
+  payMode.value = mode          // 'pdf' (R5) or 'subscription' (R30 / month or R300 / year)
+  payPeriod.value = period
+  exportAfterPay.value = true
+  showPayment.value = true
+}
+
+async function runPdfExport() {
   exporting.value = true
   exportError.value = ''
   try {
@@ -500,13 +557,15 @@ watch(() => props.recipe.id, () => {
   exportError.value = ''
   justUnlocked.value = false
   showPayment.value = false
+  showPdfChoice.value = false
+  exportAfterPay.value = false
   reportTarget.value = null
   if (modalEl.value) modalEl.value.scrollTop = 0
 }, { immediate: true })
 
 // Left / right arrow keys move to the previous / next recipe; Escape closes the window
 const onKeydown = (event) => {
-  if (showFormModal.value || showAuthModal.value || showPayment.value || reportTarget.value) return
+  if (showFormModal.value || showAuthModal.value || showPayment.value || showPdfChoice.value || reportTarget.value) return
   if (event.key === 'Escape') return emit('close')
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return
   if (event.key === 'ArrowLeft' && props.previous) emit('navigate', props.previous)

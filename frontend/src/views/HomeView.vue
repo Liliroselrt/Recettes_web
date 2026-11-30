@@ -116,7 +116,11 @@
 
     <!-- Recipe Grid -->
     <div v-else-if="filteredRecipes.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-      <RecipeCard v-for="recipe in filteredRecipes" :key="recipe.id" :recipe="recipe" @open="openRecipeDetail" />
+      <template v-for="(recipe, i) in filteredRecipes" :key="recipe.id">
+        <RecipeCard :recipe="recipe" @open="openRecipeDetail" />
+        <!-- In-feed ad after every 6 recipes (hidden for Gourmet Plus members) -->
+        <AdInline v-if="currentTab !== 'my-creations' && (i + 1) % AD_EVERY === 0 && i + 1 < filteredRecipes.length" :seed="Math.floor(i / AD_EVERY)" label="Recipes continue after this ad" />
+      </template>
     </div>
 
     <!-- Empty State -->
@@ -149,6 +153,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import RecipeCard from '../components/RecipeCard.vue'
+import AdInline from '../components/AdInline.vue'
 import RecipeModal from '../components/RecipeModal.vue'
 import { useGuestLimit } from '../composables/useGuestLimit'
 import PantryPanel from '../components/PantryPanel.vue'
@@ -173,6 +178,7 @@ const searchQuery = ref('')
 const selectedCategory = ref('')    // '' | 'Starter' | 'Main' | 'Dessert'
 const sortBy = ref('recent')        // 'recent' | 'trending' | 'top-rated' | 'most-reviewed' | 'quickest' | 'best-match'
 const showPantry = ref(false)
+const AD_EVERY = 6                 // an ad row appears after every 6 recipes
 const QUICK_MINUTES = 20           // "Quickest" keeps the recipes under this duration
 const chefScope = ref('all')      // 'all' | 'following'
 const chefId = ref('')            // '' = all the chefs I follow, otherwise the id of one of them

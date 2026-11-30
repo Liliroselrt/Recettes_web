@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 600" width="160" height="600" font-family="Arial Black, Arial, Helvetica, sans-serif">
+<rect width="160" height="600" fill="#0b7a3b"/>
+<circle cx="150" cy="-10" r="110" fill="#ffffff" fill-opacity=".10"/><circle cx="-10" cy="470" r="130" fill="#ffffff" fill-opacity=".08"/>
+<text x="14" y="52" font-size="26.0" font-weight="900" fill="#ffffff">Checkers</text>
+<rect x="14" y="64" width="36" height="4" rx="2" fill="#ffffff"/>
+<text x="14" y="118" font-size="18" font-weight="800" fill="#ffffff">Stock your</text><text x="14" y="142" font-size="18" font-weight="800" fill="#ffffff">pantry for</text><text x="14" y="166" font-size="18" font-weight="800" fill="#ffffff">the week</text>
+<circle cx="80" cy="360" r="64" fill="#ffffff" fill-opacity=".16"/>
+<g transform="translate(80 362) scale(1.05)"><path d="M-46 -10 H46 L34 34 H-34 Z" fill="#ffffff"/><path d="M-26 -10 L-14 -40 M26 -10 L14 -40" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="-48" r="9" fill="#ffffff"/><circle cx="10" cy="-50" r="8" fill="#ffffff"/></g>
+<rect x="14" y="474" width="132" height="48" rx="24" fill="#ffffff"/>
+<text x="80" y="505" font-size="16" font-weight="900" fill="#0b7a3b" text-anchor="middle">Shop now &#8250;</text>
+<text x="80" y="566" font-size="10" fill="#ffffff" fill-opacity=".7" text-anchor="middle" font-family="Arial, sans-serif">Sponsored</text>
+</svg>
