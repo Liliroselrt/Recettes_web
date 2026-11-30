@@ -15,6 +15,7 @@ const { createReportsRouter } = require('./reports/routes');
 const { createModerationRouter, createAdminRouter } = require('./moderation/routes');
 const requireRole = require('./middleware/requireRole');
 const { createMessagesRouter, ensureMessagingSchema } = require('./messages/routes');
+const { createAdsRouter } = require('./ads/routes');
 require('./models');
 
 const app = express();
@@ -40,6 +41,9 @@ app.use('/api/mod', createModerationRouter({ sequelize, requireRole }));
 app.use('/api/admin', createAdminRouter({ sequelize, requireRole }));
 // Messagerie : chat entre membres + contact des modérateurs / admins
 app.use('/api/messages', createMessagesRouter({ sequelize, authenticate: authMiddleware, requireRole }));
+
+// Publicités (colonnes latérales et encadrés), lues depuis la table `Ads`
+app.use('/api/ads', createAdsRouter({ sequelize }));
 
 app.get('/', (req, res) => {
   res.json({ message: 'Recipe cookbook API is running!' });
